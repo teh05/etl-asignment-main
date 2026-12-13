@@ -1,0 +1,130 @@
+table dim_product
+	lineageTag: 0844db88-5eae-5ca7-bbec-f965be159b2b
+
+	column product_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 35b7db53-d62a-52e3-9ca3-6944e745abb5
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ce3acb1f-0bd1-590f-8aaa-d14980e5d821
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = User
+
+	column product_number
+		dataType: string
+		lineageTag: a5e9ed87-55de-5460-93a3-5841b5ab0649
+		summarizeBy: none
+		sourceColumn: product_number
+
+		annotation SummarizationSetBy = User
+
+	column product_name
+		dataType: string
+		lineageTag: b1e198fa-3fb1-5d45-bba8-744e1144ae4d
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = User
+
+	column product_subcategory
+		dataType: string
+		lineageTag: 651c5f85-731e-5c36-bae6-94d91b1659d2
+		summarizeBy: none
+		sourceColumn: product_subcategory
+
+		annotation SummarizationSetBy = User
+
+	column product_category
+		dataType: string
+		lineageTag: dc953c63-cf89-5e9f-bc97-50c51e3cbf73
+		summarizeBy: none
+		sourceColumn: product_category
+
+		annotation SummarizationSetBy = User
+
+	column make_or_buy
+		dataType: string
+		lineageTag: 94ce77d7-0379-5cd8-ae90-198c0d5b9fb8
+		summarizeBy: none
+		sourceColumn: make_or_buy
+
+		annotation SummarizationSetBy = User
+
+	column is_service_part
+		dataType: boolean
+		lineageTag: 41aaeb0f-072a-5e7b-a447-8fc21349a70f
+		summarizeBy: none
+		sourceColumn: is_service_part
+
+		annotation SummarizationSetBy = User
+
+	column service_part_label
+		dataType: string
+		lineageTag: 8fdc0383-4eea-50ae-9d59-93fbbaf17468
+		summarizeBy: none
+		sourceColumn: service_part_label
+
+		annotation SummarizationSetBy = User
+
+	column standard_cost
+		dataType: double
+		formatString: #,0.00
+		lineageTag: fb0a46f9-a803-54a6-a351-9a51de90b610
+		summarizeBy: none
+		sourceColumn: standard_cost
+
+		annotation SummarizationSetBy = User
+
+	column list_price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: abafff57-23f4-5b7b-acbf-c327eea42f1e
+		summarizeBy: none
+		sourceColumn: list_price
+
+		annotation SummarizationSetBy = User
+
+	column is_current
+		dataType: boolean
+		lineageTag: 5e33e639-b482-5e7e-b536-015b003c1802
+		summarizeBy: none
+		sourceColumn: is_current
+
+		annotation SummarizationSetBy = User
+
+	column valid_from
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: a1a86980-b0a7-528e-b7a9-61ae0e2b01db
+		summarizeBy: none
+		sourceColumn: valid_from
+
+		annotation SummarizationSetBy = User
+
+	column valid_to
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 2bbaf00a-242a-5c16-8163-15a9662734d5
+		summarizeBy: none
+		sourceColumn: valid_to
+
+		annotation SummarizationSetBy = User
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "aw_dw"),
+				    Data = Source{[Schema="bi",Item="dim_product"]}[Data]
+				in
+				    Data
+

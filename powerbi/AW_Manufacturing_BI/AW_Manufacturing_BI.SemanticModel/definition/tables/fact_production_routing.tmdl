@@ -1,0 +1,216 @@
+table fact_production_routing
+	lineageTag: 34690ce5-21d1-5446-8a30-57f8e7712460
+
+	/// Jumlah langkah operasi
+	measure 'Routing Operations' = COUNTROWS(fact_production_routing)
+		formatString: #,0
+		displayFolder: 1 Produksi
+		lineageTag: 99e10ffc-8150-564b-8d0f-eeecdaef352b
+
+	/// Biaya rencana operasi
+	measure 'Planned Cost' = SUM(fact_production_routing[planned_cost])
+		formatString: #,0
+		displayFolder: 1 Produksi
+		lineageTag: 27e1ec58-8118-5291-9bb0-6b05aec0dbab
+
+	/// Biaya aktual operasi
+	measure 'Actual Cost' = SUM(fact_production_routing[actual_cost])
+		formatString: #,0
+		displayFolder: 1 Produksi
+		lineageTag: bed69f48-15f9-543d-a52d-87b95c7939f2
+
+	/// Positif = over budget
+	measure 'Cost Variance' = [Actual Cost] - [Planned Cost]
+		formatString: #,0
+		displayFolder: 1 Produksi
+		lineageTag: 0202f486-f741-57fe-b013-02d18d20a55a
+
+	/// Varians biaya relatif
+	measure 'Cost Variance %' = DIVIDE([Cost Variance], [Planned Cost])
+		formatString: 0.00%
+		displayFolder: 1 Produksi
+		lineageTag: de13f6e5-cfb1-5fc3-9f54-ae99c3ec55b3
+
+	/// Jam mesin/tenaga aktual
+	measure 'Resource Hours' = SUM(fact_production_routing[actual_resource_hrs])
+		formatString: #,0.00
+		displayFolder: 1 Produksi
+		lineageTag: 4f596419-51e8-5c2e-8a51-7beaadd3b052
+
+	/// Operasi selesai <= jadwal
+	measure 'Schedule Adherence %' = DIVIDE(CALCULATE([Routing Operations], fact_production_routing[schedule_slip_days] <= 0), [Routing Operations])
+		formatString: 0.00%
+		displayFolder: 1 Produksi
+		lineageTag: 55d79dcf-f087-5916-b6d2-45c51eb5941c
+
+	/// Hari terjadwal / hari aktual, maks 100%
+	measure 'Availability (proxy)' = MIN(1, DIVIDE(SUM(fact_production_routing[scheduled_days]), SUM(fact_production_routing[actual_days])))
+		formatString: 0.00%
+		displayFolder: 1 Produksi
+		lineageTag: 6976ab08-12d3-545f-9106-872a4af359bf
+
+	/// Biaya rencana / aktual, maks 100%
+	measure 'Performance (proxy)' = MIN(1, DIVIDE([Planned Cost], [Actual Cost]))
+		formatString: 0.00%
+		displayFolder: 1 Produksi
+		lineageTag: 07f7c7e0-14c2-5cfc-aa56-59c8b54b6e07
+
+	/// Availability x Performance x Quality (proxy dari data sumber)
+	measure 'OEE (proxy)' = [Availability (proxy)] * [Performance (proxy)] * [Quality (Yield)]
+		formatString: 0.00%
+		displayFolder: 1 Produksi
+		lineageTag: 3e9d1691-d1b0-5996-9b61-34acd9eb178d
+
+	/// Benchmark world-class OEE 85% (Nakajima, 1988)
+	measure 'Target OEE' = 0.85
+		formatString: 0.00%
+		displayFolder: 0 Target & Status
+		lineageTag: 6dab71a4-5b72-564d-96b4-06f5ee83ccaf
+
+	/// Warna status OEE
+	measure 'OEE Color' = IF(ISBLANK([OEE (proxy)]), BLANK(), IF([OEE (proxy)] >= [Target OEE], "#1E8A5A", "#C0392B"))
+		formatString: General
+		displayFolder: 0 Target & Status
+		lineageTag: 9d0a15b5-5fa1-5352-a654-5c961bb48f7f
+
+	column work_order_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cbdf4806-f887-553e-aa0c-17b29ddadd2a
+		summarizeBy: none
+		sourceColumn: work_order_id
+
+		annotation SummarizationSetBy = User
+
+	column operation_sequence
+		dataType: int64
+		formatString: 0
+		lineageTag: b80092fc-154b-56de-a42d-e07b0ee12226
+		summarizeBy: none
+		sourceColumn: operation_sequence
+
+		annotation SummarizationSetBy = User
+
+	column start_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f9be1ef9-d7fb-50c2-8bb6-be39bc7a8ed2
+		summarizeBy: none
+		sourceColumn: start_date_key
+
+		annotation SummarizationSetBy = User
+
+	column sched_end_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 44466ac4-62ae-5a0c-96ae-18b91051ba8f
+		summarizeBy: none
+		sourceColumn: sched_end_date_key
+
+		annotation SummarizationSetBy = User
+
+	column actual_end_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cd0ff27e-142d-5b76-b207-7c5cf1631e59
+		summarizeBy: none
+		sourceColumn: actual_end_date_key
+
+		annotation SummarizationSetBy = User
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 00c75b69-bd5a-51f9-adcd-4dde43a9dd2c
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column location_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9906d0c1-0e4e-5805-b8b2-df5392aa605f
+		summarizeBy: none
+		sourceColumn: location_key
+
+		annotation SummarizationSetBy = User
+
+	column planned_cost
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 14dec976-492b-5fb2-a341-88d39eee27de
+		summarizeBy: none
+		sourceColumn: planned_cost
+
+		annotation SummarizationSetBy = User
+
+	column actual_cost
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2e20f742-05c8-5b29-bfbd-f495874db659
+		summarizeBy: none
+		sourceColumn: actual_cost
+
+		annotation SummarizationSetBy = User
+
+	column cost_variance
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 49ebb3d9-90ab-57c5-9998-8f69137b893f
+		summarizeBy: none
+		sourceColumn: cost_variance
+
+		annotation SummarizationSetBy = User
+
+	column actual_resource_hrs
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d4157853-00c3-50dc-bef7-dd45492f4e35
+		summarizeBy: none
+		sourceColumn: actual_resource_hrs
+
+		annotation SummarizationSetBy = User
+
+	column scheduled_days
+		dataType: int64
+		formatString: 0
+		lineageTag: e8f96116-6715-5e77-858a-5bbe3ae9709b
+		summarizeBy: none
+		sourceColumn: scheduled_days
+
+		annotation SummarizationSetBy = User
+
+	column actual_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 20738068-ee70-5330-918f-2606d541033c
+		summarizeBy: none
+		sourceColumn: actual_days
+
+		annotation SummarizationSetBy = User
+
+	column schedule_slip_days
+		dataType: int64
+		formatString: 0
+		lineageTag: f6aa73d3-752a-51af-b679-6f0dd5bcdc93
+		summarizeBy: none
+		sourceColumn: schedule_slip_days
+
+		annotation SummarizationSetBy = User
+
+	partition fact_production_routing = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "aw_dw"),
+				    Data = Source{[Schema="bi",Item="fact_production_routing"]}[Data]
+				in
+				    Data
+

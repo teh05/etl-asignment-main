@@ -1,0 +1,48 @@
+{
+  "rows_total": 227259,
+  "columns": 50,
+  "rows_by_process": {
+    "SHIPMENT": 121317,
+    "PRODUCTION": 97097,
+    "PURCHASING": 8845
+  },
+  "exact_duplicate_rows": 0,
+  "duplicate_record_id": 0,
+  "event_date_range": {
+    "PRODUCTION": [
+      "2022-06-02 00:00:00.000",
+      "2025-06-01 00:00:00.000"
+    ],
+    "PURCHASING": [
+      "2022-04-15 00:00:00.000",
+      "2025-09-21 00:00:00.000"
+    ],
+    "SHIPMENT": [
+      "2022-05-30 00:00:00.000",
+      "2025-06-29 00:00:00.000"
+    ]
+  },
+  "export_shipment_rows": 61164,
+  "export_service_part_rows": 31942,
+  "null_pct_top": {
+    "scrap_reason": 99.6,
+    "vendor_avg_lead_time_days": 96.1,
+    "qty_received": 96.1,
+    "vendor_standard_price": 96.1,
+    "partner_name": 96.1,
+    "vendor_credit_rating": 96.1,
+    "vendor_preferred_flag": 96.1,
+    "carrier_tracking_number": 73.2,
+    "scheduled_start": 70.5,
+    "actual_cost": 70.5,
+    "actual_resource_hrs": 70.5,
+    "actual_end": 70.5
+  },
+  "product_categories": {
+    "Components": 76874,
+    "Bikes": 52549,
+    "Accessories": 41916,
+    "NaN": 34488,
+    "Clothing": 21432
+  }
+}

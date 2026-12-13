@@ -1,0 +1,150 @@
+table dim_date
+	lineageTag: da91e075-4236-56d8-9167-9cb9f38de5ef
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 4df76fb6-7ed7-531b-b396-450dc56af2e2
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = User
+
+	column full_date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: e66ca0fd-1d79-512c-aa19-98ffb70d5349
+		summarizeBy: none
+		sourceColumn: full_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		lineageTag: 16e3dc5b-2722-5a12-8978-ea456ce40f90
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+		annotation SummarizationSetBy = User
+
+	column day_name
+		dataType: string
+		lineageTag: 7963ac6e-d145-5833-b8dd-bafcf7deb777
+		summarizeBy: none
+		sourceColumn: day_name
+		sortByColumn: day_of_week
+
+		annotation SummarizationSetBy = User
+
+	column day_of_week
+		dataType: int64
+		formatString: 0
+		lineageTag: f282359f-eb48-5e98-956c-58fb4efc8737
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = User
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: 9f2557f5-33b1-5c4e-b7f5-0148ee59386c
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = User
+
+	column week_of_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f14df5e-69e4-5abb-aebf-baea7efe8058
+		summarizeBy: none
+		sourceColumn: week_of_year
+
+		annotation SummarizationSetBy = User
+
+	column month_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 04a8155c-cb2b-51a4-a086-a4bb22a99173
+		summarizeBy: none
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = User
+
+	column month_short
+		dataType: string
+		lineageTag: 4197e6e6-3419-53a4-83a3-5d4b2bac0ca1
+		summarizeBy: none
+		sourceColumn: month_short
+		sortByColumn: month_num
+
+		annotation SummarizationSetBy = User
+
+	column month_name
+		dataType: string
+		lineageTag: 3bbc1f88-1435-5f9e-93ce-0e34e1a7d9d8
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_num
+
+		annotation SummarizationSetBy = User
+
+	column year_month
+		dataType: string
+		lineageTag: e5c9bb3e-6f5a-519c-87f3-7fafcc3d1205
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = User
+
+	column quarter_num
+		dataType: int64
+		formatString: 0
+		lineageTag: d4f639f4-415d-5889-b9dd-124087168da2
+		summarizeBy: none
+		sourceColumn: quarter_num
+
+		annotation SummarizationSetBy = User
+
+	column year_quarter
+		dataType: string
+		lineageTag: 0d80e911-b786-532c-a5e3-3272385b1763
+		summarizeBy: none
+		sourceColumn: year_quarter
+
+		annotation SummarizationSetBy = User
+
+	column year_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 65a923b9-c47b-5e67-82b8-99238312a68d
+		summarizeBy: none
+		sourceColumn: year_num
+
+		annotation SummarizationSetBy = User
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 207577a1-ff83-53c8-8f26-3a66c3dd7803
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "aw_dw"),
+				    Data = Source{[Schema="bi",Item="dim_date"]}[Data]
+				in
+				    Data
+

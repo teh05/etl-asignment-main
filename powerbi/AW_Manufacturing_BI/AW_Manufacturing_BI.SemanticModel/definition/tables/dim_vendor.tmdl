@@ -1,0 +1,97 @@
+table dim_vendor
+	lineageTag: 9377a5ba-d272-552d-a115-1ba5af577260
+
+	column vendor_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 4c220631-65d7-5397-a283-07e2b05e53b6
+		summarizeBy: none
+		sourceColumn: vendor_key
+
+		annotation SummarizationSetBy = User
+
+	column vendor_id
+		dataType: int64
+		formatString: 0
+		lineageTag: b128a366-a0b8-5413-a0fb-ac588ceaf4a9
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+		annotation SummarizationSetBy = User
+
+	column vendor_name
+		dataType: string
+		lineageTag: c599d076-1599-5a0f-bb8d-cea8ca3155ab
+		summarizeBy: none
+		sourceColumn: vendor_name
+
+		annotation SummarizationSetBy = User
+
+	column credit_rating
+		dataType: int64
+		formatString: 0
+		lineageTag: b2d60c14-b112-52b7-84be-eaaca386b02b
+		summarizeBy: none
+		sourceColumn: credit_rating
+
+		annotation SummarizationSetBy = User
+
+	column credit_rating_desc
+		dataType: string
+		lineageTag: a73ebc06-244b-52eb-9bb1-0ddb8c0eb88f
+		summarizeBy: none
+		sourceColumn: credit_rating_desc
+
+		annotation SummarizationSetBy = User
+
+	column is_preferred
+		dataType: boolean
+		lineageTag: c51b6975-fe63-5067-84d6-0f857d97456e
+		summarizeBy: none
+		sourceColumn: is_preferred
+
+		annotation SummarizationSetBy = User
+
+	column preferred_label
+		dataType: string
+		lineageTag: 8b1afd16-8e99-5e2e-85b9-d71b1cfb22af
+		summarizeBy: none
+		sourceColumn: preferred_label
+
+		annotation SummarizationSetBy = User
+
+	column is_current
+		dataType: boolean
+		lineageTag: fca0c82d-9e6c-56ea-9c95-0fc0200419be
+		summarizeBy: none
+		sourceColumn: is_current
+
+		annotation SummarizationSetBy = User
+
+	column valid_from
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 319e0d10-0f0d-5011-8f7c-b92511dbf815
+		summarizeBy: none
+		sourceColumn: valid_from
+
+		annotation SummarizationSetBy = User
+
+	column valid_to
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: d0a0a776-c61d-5b77-b3a0-3314ef1df3c1
+		summarizeBy: none
+		sourceColumn: valid_to
+
+		annotation SummarizationSetBy = User
+
+	partition dim_vendor = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "aw_dw"),
+				    Data = Source{[Schema="bi",Item="dim_vendor"]}[Data]
+				in
+				    Data
+

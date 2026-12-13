@@ -1,0 +1,305 @@
+table fact_shipment
+	lineageTag: 7522d5b2-e1d4-5207-989c-30bb21066c55
+
+	/// Nilai seluruh baris terkirim
+	measure 'Shipment Revenue' = SUM(fact_shipment[line_amount])
+		formatString: #,0
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: 899ad47d-d741-5f5c-92d2-ee9d91d7e5a1
+
+	/// Nilai pengiriman ke luar AS
+	measure 'Export Revenue' = CALCULATE([Shipment Revenue], fact_shipment[is_export] = TRUE())
+		formatString: #,0
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: 433ffc93-cce7-508f-be01-28352aaccddf
+
+	/// Ekspor kategori Components + Accessories
+	measure 'Export Service Part Revenue' = CALCULATE([Shipment Revenue], fact_shipment[is_export] = TRUE(), fact_shipment[is_service_part] = TRUE())
+		formatString: #,0
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: 4597a2ee-43a4-54d7-bd8d-1712d060b030
+
+	/// Porsi ekspor dari total
+	measure 'Export Share %' = DIVIDE([Export Revenue], [Shipment Revenue])
+		formatString: 0.00%
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: 953938a6-13c2-5fd1-9a0c-b0aaddd5e2d6
+
+	/// Porsi service part dalam ekspor
+	measure 'Service Part Share of Export %' = DIVIDE([Export Service Part Revenue], [Export Revenue])
+		formatString: 0.00%
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: 5828db9c-8cfe-541f-959b-9dc4abe939ce
+
+	/// Jumlah order ekspor
+	measure 'Export Orders' = CALCULATE(DISTINCTCOUNT(fact_shipment[sales_order_id]), fact_shipment[is_export] = TRUE())
+		formatString: #,0
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: c54b4bf2-6d99-5923-816e-29f9953a6066
+
+	/// Jumlah baris order ekspor
+	measure 'Export Lines' = CALCULATE(COUNTROWS(fact_shipment), fact_shipment[is_export] = TRUE())
+		formatString: #,0
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: be1ca510-e316-50b0-8584-f69a3527700f
+
+	/// Unit diekspor
+	measure 'Export Qty' = CALCULATE(SUM(fact_shipment[order_qty]), fact_shipment[is_export] = TRUE())
+		formatString: #,0
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: f530801b-621f-586f-ba9c-49b925b6d710
+
+	/// Freight dialokasikan per baris
+	measure 'Freight Cost' = SUM(fact_shipment[freight_allocated])
+		formatString: #,0
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: 4cb40e7c-9c0c-5c76-822f-f4f8de4cfbbc
+
+	/// Rasio biaya kirim
+	measure 'Freight % of Revenue' = DIVIDE([Freight Cost], [Shipment Revenue])
+		formatString: 0.00%
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: f0ab43cf-b574-522d-a84d-3308a5dd1b45
+
+	/// Order sampai kirim
+	measure 'Avg Ship Lead Time (days)' = AVERAGE(fact_shipment[lead_time_days])
+		formatString: 0.0
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: 0f666138-46f3-5164-a22f-964e60c0be54
+
+	/// Dikirim <= due date
+	measure 'On-Time Ship %' = DIVIDE(CALCULATE(COUNTROWS(fact_shipment), fact_shipment[is_on_time] = TRUE()), COUNTROWS(fact_shipment))
+		formatString: 0.00%
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: 29cfd419-704f-565c-9fa1-d2174f2b1d14
+
+	/// Rata-rata diskon
+	measure 'Avg Discount %' = AVERAGE(fact_shipment[unit_price_discount])
+		formatString: 0.00%
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: 9648928b-eed0-53fa-902b-4333b7d92d06
+
+	/// Periode sama tahun lalu
+	measure 'Export Revenue PY' = CALCULATE([Export Revenue], SAMEPERIODLASTYEAR(dim_date[full_date]))
+		formatString: #,0
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: bf451215-e572-5526-9759-21c28b921b8a
+
+	/// Pertumbuhan year-over-year
+	measure 'Export Revenue YoY %' = DIVIDE([Export Revenue] - [Export Revenue PY], [Export Revenue PY])
+		formatString: 0.00%
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: f338b816-96a7-5011-9534-7d27f1ff1876
+
+	/// Role-playing date: per tanggal kirim
+	measure 'Revenue by Ship Date' = CALCULATE([Shipment Revenue], USERELATIONSHIP(fact_shipment[ship_date_key], dim_date[date_key]))
+		formatString: #,0
+		displayFolder: 2 Logistik Ekspor
+		lineageTag: 661f04e1-e00c-59d1-bbbf-efeeacc62537
+
+	/// Asumsi: biaya freight maks 3% dari revenue
+	measure 'Target Freight %' = 0.03
+		formatString: 0.00%
+		displayFolder: 0 Target & Status
+		lineageTag: ca2099bc-8501-5ad0-8ec7-b8f1533ca1ab
+
+	/// Warna status freight
+	measure 'Freight Color' = IF(ISBLANK([Freight % of Revenue]), BLANK(), IF([Freight % of Revenue] <= [Target Freight %], "#1E8A5A", "#C0392B"))
+		formatString: General
+		displayFolder: 0 Target & Status
+		lineageTag: e3354116-989f-54bd-b44e-f19936183b35
+
+	column sales_order_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4a4aa20f-2587-5388-8a9e-4a5a3ef0dce6
+		summarizeBy: none
+		sourceColumn: sales_order_id
+
+		annotation SummarizationSetBy = User
+
+	column sales_order_line_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 392a6e9e-0bdd-5737-a18d-e135e2d1f839
+		summarizeBy: none
+		sourceColumn: sales_order_line_id
+
+		annotation SummarizationSetBy = User
+
+	column order_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c79daebf-04f8-589a-a4c8-289f418fc8fc
+		summarizeBy: none
+		sourceColumn: order_date_key
+
+		annotation SummarizationSetBy = User
+
+	column due_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aaf73dd6-9c5a-5131-8282-2a1b59836265
+		summarizeBy: none
+		sourceColumn: due_date_key
+
+		annotation SummarizationSetBy = User
+
+	column ship_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ab48d5d7-c1ce-5e3d-aaf3-43693790a91a
+		summarizeBy: none
+		sourceColumn: ship_date_key
+
+		annotation SummarizationSetBy = User
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3bdcb802-6b8a-5678-8d18-75976266cd16
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bcfdc698-9d57-5973-a1c5-07999f47002f
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	column territory_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eb99e11e-5b9c-5f99-90f0-853f4bd62120
+		summarizeBy: none
+		sourceColumn: territory_key
+
+		annotation SummarizationSetBy = User
+
+	column ship_method_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c8a76b19-0b15-56bb-a47f-71e1e50eaaa1
+		summarizeBy: none
+		sourceColumn: ship_method_key
+
+		annotation SummarizationSetBy = User
+
+	column is_export
+		dataType: boolean
+		lineageTag: d018c4a4-c220-59da-b1d4-f9278b0f7192
+		summarizeBy: none
+		sourceColumn: is_export
+
+		annotation SummarizationSetBy = User
+
+	column is_service_part
+		dataType: boolean
+		lineageTag: a356c461-3d65-5205-acbd-a8d3669c9e93
+		summarizeBy: none
+		sourceColumn: is_service_part
+
+		annotation SummarizationSetBy = User
+
+	column is_online_order
+		dataType: boolean
+		lineageTag: 7bbd9c3b-934f-54b5-aa03-2943e90fe393
+		summarizeBy: none
+		sourceColumn: is_online_order
+
+		annotation SummarizationSetBy = User
+
+	column order_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 66294f29-2044-5a44-b27b-e631ef0ddbdc
+		summarizeBy: none
+		sourceColumn: order_qty
+
+		annotation SummarizationSetBy = User
+
+	column unit_price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 256a7128-4da2-5cf0-bbb7-18068e4a7b6c
+		summarizeBy: none
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = User
+
+	column unit_price_discount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e7ad8ba2-ac0f-5dd6-bb60-ec158906b511
+		summarizeBy: none
+		sourceColumn: unit_price_discount
+
+		annotation SummarizationSetBy = User
+
+	column line_amount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a03c9ce8-b722-5579-8be9-8e994ac81cb1
+		summarizeBy: none
+		sourceColumn: line_amount
+
+		annotation SummarizationSetBy = User
+
+	column freight_allocated
+		dataType: double
+		formatString: #,0.00
+		lineageTag: fcfd946c-1b5e-5be3-b6b8-56b5c6519866
+		summarizeBy: none
+		sourceColumn: freight_allocated
+
+		annotation SummarizationSetBy = User
+
+	column lead_time_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 9a947a12-a7a7-5ce8-9478-7515020e22b4
+		summarizeBy: none
+		sourceColumn: lead_time_days
+
+		annotation SummarizationSetBy = User
+
+	column days_before_due
+		dataType: int64
+		formatString: 0
+		lineageTag: d14affe3-7bbf-5012-b46d-4d23d4c101f0
+		summarizeBy: none
+		sourceColumn: days_before_due
+
+		annotation SummarizationSetBy = User
+
+	column is_on_time
+		dataType: boolean
+		lineageTag: 5dd20f30-f07c-51ff-93e9-49d35d4b8be6
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+		annotation SummarizationSetBy = User
+
+	partition fact_shipment = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "aw_dw"),
+				    Data = Source{[Schema="bi",Item="fact_shipment"]}[Data]
+				in
+				    Data
+

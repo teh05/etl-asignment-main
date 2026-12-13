@@ -1,0 +1,29 @@
+table dim_location
+	lineageTag: e3a8ff47-32f1-5e6e-a74d-8a04cce7d924
+
+	column location_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e293fbc-5834-5992-ba88-a606e3c4f47b
+		summarizeBy: none
+		sourceColumn: location_key
+
+		annotation SummarizationSetBy = User
+
+	column work_center
+		dataType: string
+		lineageTag: a0316ece-1375-5054-9444-21c3d719e03f
+		summarizeBy: none
+		sourceColumn: work_center
+
+		annotation SummarizationSetBy = User
+
+	partition dim_location = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "aw_dw"),
+				    Data = Source{[Schema="bi",Item="dim_location"]}[Data]
+				in
+				    Data
+

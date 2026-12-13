@@ -1,0 +1,38 @@
+table dim_customer
+	lineageTag: 7081a292-da97-55c2-b5e8-89f351c22600
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		lineageTag: c35f94d3-5034-5198-b342-c797046c32fa
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 4c01c089-cc4f-5e5c-b371-09d397bc1ad4
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_label
+		dataType: string
+		lineageTag: 8a021fe7-b4ce-5fee-8ed6-c57d3a9d3910
+		summarizeBy: none
+		sourceColumn: customer_label
+
+		annotation SummarizationSetBy = User
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "aw_dw"),
+				    Data = Source{[Schema="bi",Item="dim_customer"]}[Data]
+				in
+				    Data
+

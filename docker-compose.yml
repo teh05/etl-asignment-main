@@ -1,0 +1,77 @@
+# Local semi-enterprise stack (TOGAF Phase D) for the BI&A AOL project.
+# All components are licence-free: PostgreSQL (PostgreSQL License), Apache Airflow (Apache-2.0).
+# Credentials below are LOCAL TEST VALUES only; nothing is exposed beyond localhost.
+#
+#   docker compose up -d          # start
+#   http://localhost:8080          # Airflow UI (airflow / airflow)
+#   localhost:5432 db=aw_dw        # Data warehouse (dw / dw) -> Power BI Desktop connects here
+name: aw-bi-aol
+
+x-airflow-env: &airflow-env
+  AIRFLOW__CORE__EXECUTOR: LocalExecutor
+  AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db:5432/airflow
+  AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+  AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+  AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "false"
+  AIRFLOW__CORE__TEST_CONNECTION: "Enabled"
+  AW_DW_URI: postgresql://dw:dw@dw-postgres:5432/aw_dw
+  AW_PROJECT_ROOT: /opt/project
+  PYTHONPATH: /opt/project
+
+services:
+  dw-postgres:
+    image: postgres:16
+    container_name: aw-dw-postgres
+    environment:
+      POSTGRES_USER: dw
+      POSTGRES_PASSWORD: dw
+      POSTGRES_DB: aw_dw
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dw-data:/var/lib/postgresql/data
+      - ./sql/ddl:/docker-entrypoint-initdb.d:ro   # DDL runs automatically on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dw -d aw_dw"]
+      interval: 5s
+      retries: 20
+
+  airflow-db:
+    image: postgres:16
+    container_name: aw-airflow-db
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 5s
+      retries: 20
+
+  airflow:
+    image: apache/airflow:2.10.5-python3.12
+    container_name: aw-airflow
+    depends_on:
+      airflow-db: { condition: service_healthy }
+      dw-postgres: { condition: service_healthy }
+    environment:
+      <<: *airflow-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: airflow
+      _AIRFLOW_WWW_USER_PASSWORD: airflow
+    command: bash -c "airflow scheduler & exec airflow webserver"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs
+      - ./etl:/opt/project/etl
+      - ./sql:/opt/project/sql
+      - ./data:/opt/project/data
+
+volumes:
+  dw-data:
+  airflow-db-data:

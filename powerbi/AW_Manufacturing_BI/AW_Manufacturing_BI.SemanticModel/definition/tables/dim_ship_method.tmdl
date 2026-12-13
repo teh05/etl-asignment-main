@@ -1,0 +1,37 @@
+table dim_ship_method
+	lineageTag: 661dd244-3705-5c94-8d13-cf420ee78f28
+
+	column ship_method_key
+		dataType: int64
+		formatString: 0
+		lineageTag: aad038bf-4167-591e-8272-135c020afb56
+		summarizeBy: none
+		sourceColumn: ship_method_key
+
+		annotation SummarizationSetBy = User
+
+	column ship_method
+		dataType: string
+		lineageTag: f7e34445-e1c6-5d70-8d10-f408a0a74b0a
+		summarizeBy: none
+		sourceColumn: ship_method
+
+		annotation SummarizationSetBy = User
+
+	column transport_mode
+		dataType: string
+		lineageTag: 5ac59644-8ca3-5749-bb9e-7d6a83ae70f3
+		summarizeBy: none
+		sourceColumn: transport_mode
+
+		annotation SummarizationSetBy = User
+
+	partition dim_ship_method = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "aw_dw"),
+				    Data = Source{[Schema="bi",Item="dim_ship_method"]}[Data]
+				in
+				    Data
+

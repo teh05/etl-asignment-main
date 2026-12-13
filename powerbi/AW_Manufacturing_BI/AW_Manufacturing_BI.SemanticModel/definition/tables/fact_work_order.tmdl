@@ -1,0 +1,224 @@
+table fact_work_order
+	lineageTag: b8d2c15e-3151-5686-929a-7779f6a981d8
+
+	/// Jumlah work order
+	measure 'Work Orders' = COUNTROWS(fact_work_order)
+		formatString: #,0
+		displayFolder: 1 Produksi
+		lineageTag: 487d53ab-f8f6-5392-996c-017cb3629ad1
+
+	/// Unit direncanakan diproduksi
+	measure 'Order Qty' = SUM(fact_work_order[order_qty])
+		formatString: #,0
+		displayFolder: 1 Produksi
+		lineageTag: 4a14061f-bf57-5d90-889e-0c10c3c29515
+
+	/// Unit lolos inspeksi dan masuk stok
+	measure 'Stocked Qty' = SUM(fact_work_order[stocked_qty])
+		formatString: #,0
+		displayFolder: 1 Produksi
+		lineageTag: 96da0aae-8790-5d20-8650-10795ac95e3a
+
+	/// Unit gagal inspeksi
+	measure 'Scrapped Qty' = SUM(fact_work_order[scrapped_qty])
+		formatString: #,0
+		displayFolder: 1 Produksi
+		lineageTag: e553e023-68c9-5969-84c6-b43e92a6bf02
+
+	/// Stocked / Order qty
+	measure 'Yield %' = DIVIDE([Stocked Qty], [Order Qty])
+		formatString: 0.00%
+		displayFolder: 1 Produksi
+		lineageTag: bc779eb0-d108-5bda-965d-c620bb116c0f
+
+	/// Scrapped / Order qty
+	measure 'Scrap Rate %' = DIVIDE([Scrapped Qty], [Order Qty])
+		formatString: 0.00%
+		displayFolder: 1 Produksi
+		lineageTag: dbec4132-fd6b-5412-bbdf-cda8f1f20dd1
+
+	/// Work order selesai setelah due date
+	measure 'Late Work Orders' = CALCULATE([Work Orders], fact_work_order[is_on_time] = FALSE())
+		formatString: #,0
+		displayFolder: 1 Produksi
+		lineageTag: 40a893cb-1bba-5651-a314-82f20b54b568
+
+	/// Persentase work order selesai <= due date
+	measure 'WO On-Time %' = DIVIDE([Work Orders] - [Late Work Orders], [Work Orders])
+		formatString: 0.00%
+		displayFolder: 1 Produksi
+		lineageTag: 86e896ce-3924-5377-8b65-c1668a403f3c
+
+	/// Rata-rata hari terlambat (hanya WO terlambat)
+	measure 'Avg Days Late' = CALCULATE(AVERAGE(fact_work_order[days_late]), fact_work_order[is_on_time] = FALSE())
+		formatString: 0.0
+		displayFolder: 1 Produksi
+		lineageTag: c750b0a2-57b7-5aeb-980e-055d3acda8f3
+
+	/// Rata-rata durasi produksi
+	measure 'Avg Production Days' = AVERAGE(fact_work_order[production_days])
+		formatString: 0.0
+		displayFolder: 1 Produksi
+		lineageTag: d638a43a-5f0c-595a-8dfd-816ff55a1ffb
+
+	/// Role-playing date: dihitung per tanggal due
+	measure 'Work Orders by Due Date' = CALCULATE([Work Orders], USERELATIONSHIP(fact_work_order[due_date_key], dim_date[date_key]))
+		formatString: #,0
+		displayFolder: 1 Produksi
+		lineageTag: 1af2a374-6517-50fb-8844-7c811f3804dc
+
+	/// Komponen kualitas OEE
+	measure 'Quality (Yield)' = [Yield %]
+		formatString: 0.00%
+		displayFolder: 1 Produksi
+		lineageTag: 035c994c-aac1-534c-9cf0-a9dca41c4254
+
+	/// Asumsi target manajemen: 85% WO selesai tepat waktu
+	measure 'Target WO On-Time %' = 0.85
+		formatString: 0.00%
+		displayFolder: 0 Target & Status
+		lineageTag: 8d70406e-fe1d-51a1-b7f8-bccd8c23ad83
+
+	/// Selisih terhadap target (poin persen)
+	measure 'WO On-Time vs Target' = [WO On-Time %] - [Target WO On-Time %]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 0 Target & Status
+		lineageTag: bbc2dc05-81a0-5adc-baad-cbfe773ec06b
+
+	/// Warna status untuk conditional formatting
+	measure 'WO On-Time Color' = IF(ISBLANK([WO On-Time %]), BLANK(), IF([WO On-Time %] >= [Target WO On-Time %], "#1E8A5A", "#C0392B"))
+		formatString: General
+		displayFolder: 0 Target & Status
+		lineageTag: 7f55c975-00dd-5e87-94d6-82db928cba03
+
+	column work_order_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 59a16c29-14d9-5ebc-b79c-5a1e8fe41a56
+		summarizeBy: none
+		sourceColumn: work_order_id
+
+		annotation SummarizationSetBy = User
+
+	column start_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 35fbcab9-2e4a-5ba2-b523-3295dbdb4013
+		summarizeBy: none
+		sourceColumn: start_date_key
+
+		annotation SummarizationSetBy = User
+
+	column due_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e25c800a-a181-5089-860a-fdf557a45324
+		summarizeBy: none
+		sourceColumn: due_date_key
+
+		annotation SummarizationSetBy = User
+
+	column end_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3dd92352-ccca-5b86-a2eb-3e336db13aa0
+		summarizeBy: none
+		sourceColumn: end_date_key
+
+		annotation SummarizationSetBy = User
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 74364158-ce2b-5721-819a-41211869c984
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column scrap_reason_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 18a018df-cf47-5554-9081-bf16a03ff0bf
+		summarizeBy: none
+		sourceColumn: scrap_reason_key
+
+		annotation SummarizationSetBy = User
+
+	column order_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: df3d7a20-406c-57f6-81df-52e4a68f4353
+		summarizeBy: none
+		sourceColumn: order_qty
+
+		annotation SummarizationSetBy = User
+
+	column stocked_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c8e9946-7c94-5ec2-9ebf-0ba6ff623355
+		summarizeBy: none
+		sourceColumn: stocked_qty
+
+		annotation SummarizationSetBy = User
+
+	column scrapped_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 4875ea6a-4e03-5293-9fc4-bb2615456711
+		summarizeBy: none
+		sourceColumn: scrapped_qty
+
+		annotation SummarizationSetBy = User
+
+	column production_days
+		dataType: int64
+		formatString: 0
+		lineageTag: e4891e05-9cae-5134-90bd-7f63d32665c2
+		summarizeBy: none
+		sourceColumn: production_days
+
+		annotation SummarizationSetBy = User
+
+	column days_late
+		dataType: int64
+		formatString: 0
+		lineageTag: 7843cc4b-45f2-5f0c-af8d-9e6f321f8a74
+		summarizeBy: none
+		sourceColumn: days_late
+
+		annotation SummarizationSetBy = User
+
+	column is_on_time
+		dataType: boolean
+		lineageTag: 58ee6132-6e27-5b16-980f-2bd26ff09966
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+		annotation SummarizationSetBy = User
+
+	column routing_steps
+		dataType: int64
+		formatString: 0
+		lineageTag: d2cda49c-491c-59ea-aefc-13dfff6c210f
+		summarizeBy: none
+		sourceColumn: routing_steps
+
+		annotation SummarizationSetBy = User
+
+	partition fact_work_order = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "aw_dw"),
+				    Data = Source{[Schema="bi",Item="fact_work_order"]}[Data]
+				in
+				    Data
+

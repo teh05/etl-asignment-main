@@ -1,0 +1,18 @@
+# Text code: normalise to LF in the repo
+*.py     text eol=lf
+*.sql    text eol=lf
+*.yml    text eol=lf
+*.json   text eol=lf
+*.tmdl   text eol=lf
+*.dax    text eol=lf
+*.pbip   text eol=lf
+*.pbir   text eol=lf
+*.pbism  text eol=lf
+.gitignore     text eol=lf
+.gitattributes text eol=lf
+
+# Data: keep bytes exactly as downloaded / generated
+*.csv     -text
+*.parquet binary
+*.png     binary
+*.jpg     binary

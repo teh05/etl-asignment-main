@@ -1,0 +1,90 @@
+relationship b96a3fcd-1aca-5bee-929c-f6269d913c29
+	fromColumn: fact_work_order.start_date_key
+	toColumn: dim_date.date_key
+
+relationship ce219c5a-ce6b-5926-9fec-6aa5f007fa36
+	isActive: false
+	fromColumn: fact_work_order.due_date_key
+	toColumn: dim_date.date_key
+
+relationship 62af6d8e-ac38-526a-a4b3-7a41fe171d24
+	isActive: false
+	fromColumn: fact_work_order.end_date_key
+	toColumn: dim_date.date_key
+
+relationship 2454fe3b-1cf7-51d3-a3ef-be95834f97c1
+	fromColumn: fact_work_order.product_key
+	toColumn: dim_product.product_key
+
+relationship 7b156856-9b7a-5673-a0ff-03d86d600281
+	fromColumn: fact_work_order.scrap_reason_key
+	toColumn: dim_scrap_reason.scrap_reason_key
+
+relationship 645ac163-4f2b-51a6-8ce0-04d4206b65e4
+	fromColumn: fact_production_routing.start_date_key
+	toColumn: dim_date.date_key
+
+relationship f623becd-699d-55a2-853c-48cfdd806699
+	fromColumn: fact_production_routing.product_key
+	toColumn: dim_product.product_key
+
+relationship ebd543d4-dd28-5ea5-aab5-98cd2e2bbe06
+	fromColumn: fact_production_routing.location_key
+	toColumn: dim_location.location_key
+
+relationship 763c469f-8862-5c45-b8f7-7ceac4c7aab5
+	fromColumn: fact_shipment.order_date_key
+	toColumn: dim_date.date_key
+
+relationship 86ffaea9-98a4-5142-8df6-6d4c4a50ddaf
+	isActive: false
+	fromColumn: fact_shipment.due_date_key
+	toColumn: dim_date.date_key
+
+relationship 4a98f7f9-962e-5454-8bce-b798c90809c3
+	isActive: false
+	fromColumn: fact_shipment.ship_date_key
+	toColumn: dim_date.date_key
+
+relationship b233d078-b6bf-5c95-96d0-20cffb87030f
+	fromColumn: fact_shipment.product_key
+	toColumn: dim_product.product_key
+
+relationship d18cff2d-6462-5990-b643-15ad3f846483
+	fromColumn: fact_shipment.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship 79c4bc13-ecb3-5aba-9489-c2f059991297
+	fromColumn: fact_shipment.territory_key
+	toColumn: dim_territory.territory_key
+
+relationship 5df50ae7-5fa5-52d7-b5cf-b99752b5ce5c
+	fromColumn: fact_shipment.ship_method_key
+	toColumn: dim_ship_method.ship_method_key
+
+relationship a8d39ade-f731-500a-a3be-567ac15bbcd2
+	fromColumn: fact_purchase_order_line.order_date_key
+	toColumn: dim_date.date_key
+
+relationship 12e2eb19-38ea-53ec-99b6-55fd7a8a487d
+	isActive: false
+	fromColumn: fact_purchase_order_line.due_date_key
+	toColumn: dim_date.date_key
+
+relationship 01c426f3-f936-564b-93ee-71a309acffcb
+	isActive: false
+	fromColumn: fact_purchase_order_line.ship_date_key
+	toColumn: dim_date.date_key
+
+relationship a5f2d430-51d0-5892-980a-07faf5438462
+	fromColumn: fact_purchase_order_line.product_key
+	toColumn: dim_product.product_key
+
+relationship 78f05b45-547d-5b50-81b0-111dd37b1c3f
+	fromColumn: fact_purchase_order_line.vendor_key
+	toColumn: dim_vendor.vendor_key
+
+relationship bde41d2d-6583-5990-b5db-c5e6fd2c74d2
+	fromColumn: fact_purchase_order_line.ship_method_key
+	toColumn: dim_ship_method.ship_method_key
+

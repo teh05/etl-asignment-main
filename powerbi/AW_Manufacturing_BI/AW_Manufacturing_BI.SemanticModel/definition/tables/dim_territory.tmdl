@@ -1,0 +1,71 @@
+table dim_territory
+	lineageTag: 57461815-9623-5410-888f-00c21e301bd7
+
+	column territory_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 12a6f5df-580a-5599-a133-7fd15cabfe24
+		summarizeBy: none
+		sourceColumn: territory_key
+
+		annotation SummarizationSetBy = User
+
+	column territory_name
+		dataType: string
+		lineageTag: 45ba1cb6-0427-54c6-9720-8ddb395031ec
+		summarizeBy: none
+		sourceColumn: territory_name
+
+		annotation SummarizationSetBy = User
+
+	column country_code
+		dataType: string
+		lineageTag: e8dc29b9-d482-5954-b123-2a5933171c47
+		summarizeBy: none
+		sourceColumn: country_code
+
+		annotation SummarizationSetBy = User
+
+	column country_name
+		dataType: string
+		lineageTag: 8cff1422-a2ce-5b08-8a93-e954198ac60b
+		summarizeBy: none
+		sourceColumn: country_name
+
+		annotation SummarizationSetBy = User
+
+	column territory_group
+		dataType: string
+		lineageTag: 7e117428-9e24-5ac6-8af3-8441c3725011
+		summarizeBy: none
+		sourceColumn: territory_group
+
+		annotation SummarizationSetBy = User
+
+	column is_export
+		dataType: boolean
+		lineageTag: 38dfd9ad-4837-5e75-a49e-c52e44199561
+		summarizeBy: none
+		sourceColumn: is_export
+
+		annotation SummarizationSetBy = User
+
+	column market_label
+		dataType: string
+		lineageTag: 7b274ab9-8035-5d56-b1a7-47a5aedbd1ef
+		summarizeBy: none
+		sourceColumn: market_label
+
+		annotation SummarizationSetBy = User
+
+	partition dim_territory = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "aw_dw"),
+				    Data = Source{[Schema="bi",Item="dim_territory"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

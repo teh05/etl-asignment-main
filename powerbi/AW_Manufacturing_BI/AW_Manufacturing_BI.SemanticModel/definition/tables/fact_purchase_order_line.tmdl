@@ -1,0 +1,339 @@
+table fact_purchase_order_line
+	lineageTag: 922daccf-9940-5af9-bb0b-14a246e9a1c3
+
+	/// Jumlah baris PO
+	measure 'PO Lines' = COUNTROWS(fact_purchase_order_line)
+		formatString: #,0
+		displayFolder: 3 Procurement
+		lineageTag: f3882950-0fc5-5258-888f-e9e3ac09f3f0
+
+	/// Jumlah PO
+	measure 'Purchase Orders' = DISTINCTCOUNT(fact_purchase_order_line[purchase_order_id])
+		formatString: #,0
+		displayFolder: 3 Procurement
+		lineageTag: bbe272da-3124-536b-aa28-afa5a633cf5e
+
+	/// Nilai pembelian
+	measure 'PO Spend' = SUM(fact_purchase_order_line[line_amount])
+		formatString: #,0
+		displayFolder: 3 Procurement
+		lineageTag: 07769086-fb90-5c95-8ce3-f48a893cbcb5
+
+	/// Unit dipesan
+	measure 'Ordered Qty (PO)' = SUM(fact_purchase_order_line[order_qty])
+		formatString: #,0
+		displayFolder: 3 Procurement
+		lineageTag: 39eda9bf-38c7-5a37-ae34-3963cc644629
+
+	/// Unit diterima
+	measure 'Received Qty' = SUM(fact_purchase_order_line[received_qty])
+		formatString: #,0
+		displayFolder: 3 Procurement
+		lineageTag: 2d9eff77-37ae-570d-8de8-7caf0440c880
+
+	/// Unit ditolak QC
+	measure 'Rejected Qty' = SUM(fact_purchase_order_line[rejected_qty])
+		formatString: #,0
+		displayFolder: 3 Procurement
+		lineageTag: 76bc9a98-94c2-5c35-b463-eeb486adcafd
+
+	/// Diterima / dipesan
+	measure 'Fill Rate %' = DIVIDE([Received Qty], [Ordered Qty (PO)])
+		formatString: 0.00%
+		displayFolder: 3 Procurement
+		lineageTag: 1a9e34f2-94de-58d8-a055-81c79f518614
+
+	/// Ditolak / diterima
+	measure 'Supplier Reject Rate %' = DIVIDE([Rejected Qty], [Received Qty])
+		formatString: 0.00%
+		displayFolder: 3 Procurement
+		lineageTag: c0ed6b47-eda1-560a-99a8-1311168727d6
+
+	/// (Harga aktual - harga standar vendor) x qty; positif = lebih mahal
+	measure 'Purchase Price Variance' = SUM(fact_purchase_order_line[price_variance_amount])
+		formatString: #,0
+		displayFolder: 3 Procurement
+		lineageTag: cffc13ae-0cfd-5d0a-a188-4449e1b0e2cd
+
+	/// PPV relatif terhadap nilai standar
+	measure 'PPV %' = DIVIDE([Purchase Price Variance], [PO Spend] - [Purchase Price Variance])
+		formatString: 0.00%
+		displayFolder: 3 Procurement
+		lineageTag: 186c2914-d30b-55cc-9911-f523e246b406
+
+	/// Dikirim vendor <= due date
+	measure 'PO On-Time %' = DIVIDE(CALCULATE([PO Lines], fact_purchase_order_line[is_on_time] = TRUE()), [PO Lines])
+		formatString: 0.00%
+		displayFolder: 3 Procurement
+		lineageTag: 633536f3-3a16-5ac7-b042-919d94dec7f5
+
+	/// Order sampai dikirim vendor
+	measure 'Avg PO Lead Time (days)' = AVERAGE(fact_purchase_order_line[lead_time_days])
+		formatString: 0.0
+		displayFolder: 3 Procurement
+		lineageTag: 8f26170a-8971-5442-9871-291890de8e33
+
+	/// Lead time kontrak vendor
+	measure 'Avg Agreed Lead Time (days)' = AVERAGE(fact_purchase_order_line[vendor_avg_lead_time])
+		formatString: 0.0
+		displayFolder: 3 Procurement
+		lineageTag: 643f407b-28a5-5faa-bc7d-e0cef2bbc1aa
+
+	/// Positif = lebih lambat dari kesepakatan
+	measure 'Lead Time Gap (days)' = [Avg PO Lead Time (days)] - [Avg Agreed Lead Time (days)]
+		formatString: 0.0
+		displayFolder: 3 Procurement
+		lineageTag: a969b29c-6b26-542e-ab9b-2858d84bb5b5
+
+	/// Vendor bertransaksi
+	measure 'Active Vendors' = DISTINCTCOUNT(fact_purchase_order_line[vendor_key])
+		formatString: #,0
+		displayFolder: 3 Procurement
+		lineageTag: b9fb76df-78fb-5765-9497-4b16bbf280b4
+
+	/// Freight inbound
+	measure 'PO Freight' = SUM(fact_purchase_order_line[freight_allocated])
+		formatString: #,0
+		displayFolder: 3 Procurement
+		lineageTag: 2d621287-bf75-5c64-adcf-8e4cb2dd2832
+
+	/// Asumsi: reject supplier maks 2%
+	measure 'Target Reject Rate %' = 0.02
+		formatString: 0.00%
+		displayFolder: 0 Target & Status
+		lineageTag: 09438e78-d12a-5810-a8f7-927ac1f266ac
+
+	/// Warna status reject (per vendor di scorecard)
+	measure 'Reject Rate Color' = IF(ISBLANK([Supplier Reject Rate %]), BLANK(), IF([Supplier Reject Rate %] <= [Target Reject Rate %], "#1E8A5A", "#C0392B"))
+		formatString: General
+		displayFolder: 0 Target & Status
+		lineageTag: 91d86c5e-f52b-5b33-849f-0dfb6649fd18
+
+	/// Asumsi: fill rate min 98%
+	measure 'Target Fill Rate %' = 0.98
+		formatString: 0.00%
+		displayFolder: 0 Target & Status
+		lineageTag: 70abf7ab-d590-5281-b013-22b06e8fcf3c
+
+	/// Warna status fill rate
+	measure 'Fill Rate Color' = IF(ISBLANK([Fill Rate %]), BLANK(), IF([Fill Rate %] >= [Target Fill Rate %], "#1E8A5A", "#C0392B"))
+		formatString: General
+		displayFolder: 0 Target & Status
+		lineageTag: 1b5cb9a0-c338-5b30-9cd4-02bffb623b3c
+
+	/// Asumsi: kenaikan harga beli maks 2% di atas standar
+	measure 'Target PPV %' = 0.02
+		formatString: 0.00%
+		displayFolder: 0 Target & Status
+		lineageTag: 29a4c8a5-058e-520d-9061-c72ff544c353
+
+	/// Warna status PPV
+	measure 'PPV Color' = IF(ISBLANK([PPV %]), BLANK(), IF([PPV %] <= [Target PPV %], "#1E8A5A", "#C0392B"))
+		formatString: General
+		displayFolder: 0 Target & Status
+		lineageTag: c46b933a-3657-54d1-9247-61e6ebee35f9
+
+	column purchase_order_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8381df47-3ad0-5b1e-a826-0ac6c71521be
+		summarizeBy: none
+		sourceColumn: purchase_order_id
+
+		annotation SummarizationSetBy = User
+
+	column purchase_order_line_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 51aafbfd-f5ad-5f85-aeee-0180e5ec951d
+		summarizeBy: none
+		sourceColumn: purchase_order_line_id
+
+		annotation SummarizationSetBy = User
+
+	column order_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d19d5a83-8af5-54e2-ad9b-47ba02bc344b
+		summarizeBy: none
+		sourceColumn: order_date_key
+
+		annotation SummarizationSetBy = User
+
+	column due_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 425aa862-1dc4-5c4b-aeeb-0e8332a88996
+		summarizeBy: none
+		sourceColumn: due_date_key
+
+		annotation SummarizationSetBy = User
+
+	column ship_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ad2ff26e-8931-5d9a-9c82-0b28da068ec5
+		summarizeBy: none
+		sourceColumn: ship_date_key
+
+		annotation SummarizationSetBy = User
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f76010dc-a2e5-50c1-9ffc-87857dffc7a8
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column vendor_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f22b5c03-0ca9-50e2-8f28-537d89635120
+		summarizeBy: none
+		sourceColumn: vendor_key
+
+		annotation SummarizationSetBy = User
+
+	column ship_method_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: da6a4fc7-c4e4-55bc-af96-1712f3bbbc41
+		summarizeBy: none
+		sourceColumn: ship_method_key
+
+		annotation SummarizationSetBy = User
+
+	column order_status
+		dataType: string
+		lineageTag: da98c8a6-acf1-52c0-bef2-b2c05a3ec5b0
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = User
+
+	column order_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 67c6677d-ec76-500c-8829-9b70fd4aa755
+		summarizeBy: none
+		sourceColumn: order_qty
+
+		annotation SummarizationSetBy = User
+
+	column received_qty
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ff1a2af0-53b1-5cf6-a945-11711d35bcc1
+		summarizeBy: none
+		sourceColumn: received_qty
+
+		annotation SummarizationSetBy = User
+
+	column rejected_qty
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9c5f0076-ae10-5fcd-bfcf-8fca40bcd5c1
+		summarizeBy: none
+		sourceColumn: rejected_qty
+
+		annotation SummarizationSetBy = User
+
+	column stocked_qty
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5db86dbb-e641-594b-81e0-1e01a2a4f8aa
+		summarizeBy: none
+		sourceColumn: stocked_qty
+
+		annotation SummarizationSetBy = User
+
+	column unit_price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: fbd60ef6-bcdd-57a9-9ac2-5a51cfa83fcc
+		summarizeBy: none
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = User
+
+	column vendor_standard_price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 510cf5f9-5de1-5e23-8965-e59959887792
+		summarizeBy: none
+		sourceColumn: vendor_standard_price
+
+		annotation SummarizationSetBy = User
+
+	column line_amount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 60215416-8838-588d-8e2f-e82659996cb9
+		summarizeBy: none
+		sourceColumn: line_amount
+
+		annotation SummarizationSetBy = User
+
+	column price_variance_amount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2ccb2a49-2d55-51ca-80a5-99fd740d9c31
+		summarizeBy: none
+		sourceColumn: price_variance_amount
+
+		annotation SummarizationSetBy = User
+
+	column freight_allocated
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a6bbd4fa-00b5-5151-be59-0bef49ed4413
+		summarizeBy: none
+		sourceColumn: freight_allocated
+
+		annotation SummarizationSetBy = User
+
+	column lead_time_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 024a40df-8de7-5d38-97fc-02631ecc74cc
+		summarizeBy: none
+		sourceColumn: lead_time_days
+
+		annotation SummarizationSetBy = User
+
+	column vendor_avg_lead_time
+		dataType: int64
+		formatString: 0
+		lineageTag: f6c47c11-3668-5182-b215-bf2e2fcb9a1f
+		summarizeBy: none
+		sourceColumn: vendor_avg_lead_time
+
+		annotation SummarizationSetBy = User
+
+	column is_on_time
+		dataType: boolean
+		lineageTag: d78cec97-6f85-545d-b85b-69cf71c62143
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+		annotation SummarizationSetBy = User
+
+	partition fact_purchase_order_line = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "aw_dw"),
+				    Data = Source{[Schema="bi",Item="fact_purchase_order_line"]}[Data]
+				in
+				    Data
+
